@@ -31,10 +31,16 @@ export function MessageComposer({
         disabled={disabled}
       />
       <div className="composer-footer">
-        <span className="hint">กด Ctrl + Enter เพื่อส่ง</span>
-        <button type="button" onClick={onSubmit} disabled={disabled}>
-          {disabled ? "กำลังคิด..." : "ส่งข้อความ"}
+        <button className="composer-add" type="button" aria-label="เพิ่มไฟล์">
+          +
         </button>
+        <span className="hint">กด Ctrl + Enter เพื่อส่ง</span>
+        <div className="composer-actions">
+          <span className="selected-model-label">Ollama</span>
+          <button type="button" onClick={onSubmit} disabled={disabled}>
+            {disabled ? "กำลังคิด..." : "ส่ง"}
+          </button>
+        </div>
       </div>
     </div>
   );

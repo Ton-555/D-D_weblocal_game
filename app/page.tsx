@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageComposer } from "@/components/MessageComposer";
 import { MessageList } from "@/components/MessageList";
 import { ModelSelector } from "@/components/ModelSelector";
@@ -27,6 +27,7 @@ export default function Home() {
   const [selectedModel, setSelectedModel] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const conversationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Hydrate client-only state from browser storage and the local Ollama API.
@@ -61,6 +62,13 @@ export default function Home() {
         setError(requestError.message);
       });
   }, []);
+
+  useEffect(() => {
+    conversationRef.current?.scrollTo({
+      top: conversationRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [messages.length]);
 
   function handleModelChange(model: string) {
     setSelectedModel(model);
@@ -135,33 +143,39 @@ export default function Home() {
   return (
     <main className="page-shell">
       <section className="message-card" aria-labelledby="page-title">
-        <div className="eyebrow">พื้นที่สนทนาส่วนตัว</div>
-        <h1 id="page-title">คุยกับ Ollama</h1>
-        <p className="intro">
-          เลือกโมเดลในเครื่อง แล้วพิมพ์ข้อความเพื่อเริ่มบทสนทนา
-        </p>
-
-        <ModelSelector
-          models={models}
-          value={selectedModel}
-          onChange={handleModelChange}
-          disabled={isLoading}
-        />
-
-        {error ? (
-          <div className="error-message" role="alert">
-            {error}
+        <header className="chat-header">
+          <div>
+            <div className="eyebrow">พื้นที่สนทนาส่วนตัว</div>
+            <h1 id="page-title">คุยกับ Ollama</h1>
           </div>
-        ) : null}
+          <ModelSelector
+            models={models}
+            value={selectedModel}
+            onChange={handleModelChange}
+            disabled={isLoading}
+          />
+        </header>
 
-        <MessageComposer
-          value={draft}
-          onChange={setDraft}
-          onSubmit={handleSubmit}
-          disabled={isLoading}
-        />
+        <div className="conversation-scroll" ref={conversationRef}>
+          <p className="intro">
+            เลือกโมเดลในเครื่อง แล้วพิมพ์ข้อความเพื่อเริ่มบทสนทนา
+          </p>
+          <MessageList messages={messages} />
+        </div>
 
-        <MessageList messages={messages} />
+        <div className="composer-dock">
+          {error ? (
+            <div className="error-message" role="alert">
+              {error}
+            </div>
+          ) : null}
+          <MessageComposer
+            value={draft}
+            onChange={setDraft}
+            onSubmit={handleSubmit}
+            disabled={isLoading}
+          />
+        </div>
       </section>
     </main>
   );
