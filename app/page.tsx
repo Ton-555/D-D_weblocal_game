@@ -144,8 +144,7 @@ export default function Home() {
       <section className="message-card" aria-labelledby="page-title">
         <header className="chat-header">
           <div>
-            <div className="eyebrow">พื้นที่สนทนาส่วนตัว</div>
-            <h1 id="page-title">คุยกับ Ollama</h1>
+            <h1 id="page-title">D&amp;D Local</h1>
           </div>
         </header>
 
