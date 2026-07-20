@@ -17,7 +17,14 @@ export function MessageList({ messages }: MessageListProps) {
       ) : (
         <div className="message-items">
           {messages.map((message) => (
-            <article className="message-item" key={message.id}>
+            <article
+              className={`message-item message-${message.role}`}
+              key={message.id}
+            >
+              <div className="message-meta">
+                <strong>{message.role === "user" ? "คุณ" : "Ollama"}</strong>
+                {message.model ? <span>{message.model}</span> : null}
+              </div>
               <p>{message.text}</p>
               <time dateTime={message.createdAt}>
                 {new Date(message.createdAt).toLocaleString("th-TH", {

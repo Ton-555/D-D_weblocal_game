@@ -14,7 +14,12 @@ describe("message storage", () => {
   it("round-trips messages through browser storage", () => {
     const storage = createStorage();
     const messages = [
-      { id: "1", text: "Hello", createdAt: "2026-07-21T00:00:00.000Z" },
+      {
+        id: "1",
+        role: "user" as const,
+        text: "Hello",
+        createdAt: "2026-07-21T00:00:00.000Z",
+      },
     ];
 
     saveMessages(storage, messages);
@@ -28,5 +33,22 @@ describe("message storage", () => {
     });
 
     expect(loadMessages(storage)).toEqual([]);
+  });
+
+  it("migrates legacy messages to user conversation messages", () => {
+    const storage = createStorage({
+      "single-message-page:messages": JSON.stringify([
+        { id: "legacy", text: "Old note", createdAt: "2026-07-21T00:00:00.000Z" },
+      ]),
+    });
+
+    expect(loadMessages(storage)).toEqual([
+      {
+        id: "legacy",
+        role: "user",
+        text: "Old note",
+        createdAt: "2026-07-21T00:00:00.000Z",
+      },
+    ]);
   });
 });

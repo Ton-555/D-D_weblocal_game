@@ -3,11 +3,16 @@
 import { useEffect, useState } from "react";
 import { MessageComposer } from "@/components/MessageComposer";
 import { MessageList } from "@/components/MessageList";
+import { ModelSelector } from "@/components/ModelSelector";
 import {
   loadMessages,
   saveMessages,
   type Message,
 } from "@/lib/messages";
+import type { ChatMessage } from "@/lib/ollama";
+
+const DEFAULT_MODEL = "gemma4:e4b";
+const MODEL_STORAGE_KEY = "single-message-page:model";
 
 function createMessageId() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -18,47 +23,142 @@ function createMessageId() {
 export default function Home() {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [models, setModels] = useState<string[]>([]);
+  const [selectedModel, setSelectedModel] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    // Hydrate the client-only message list from browser storage after mount.
+    // Hydrate client-only state from browser storage and the local Ollama API.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMessages(loadMessages(window.localStorage));
+
+    void fetch("/api/models")
+      .then(async (response) => {
+        const data = (await response.json()) as {
+          models?: string[];
+          error?: string;
+        };
+
+        if (!response.ok || !data.models) {
+          throw new Error(data.error || "โหลด model ไม่สำเร็จ");
+        }
+
+        const savedModel = window.localStorage.getItem(MODEL_STORAGE_KEY);
+        const nextModel = savedModel && data.models.includes(savedModel)
+          ? savedModel
+          : data.models.includes(DEFAULT_MODEL)
+            ? DEFAULT_MODEL
+            : data.models[0] || "";
+
+        setModels(data.models);
+        setSelectedModel(nextModel);
+        if (nextModel) {
+          window.localStorage.setItem(MODEL_STORAGE_KEY, nextModel);
+        }
+      })
+      .catch((requestError: Error) => {
+        setError(requestError.message);
+      });
   }, []);
 
-  function handleSubmit() {
+  function handleModelChange(model: string) {
+    setSelectedModel(model);
+    window.localStorage.setItem(MODEL_STORAGE_KEY, model);
+  }
+
+  async function handleSubmit() {
     const text = draft.trim();
 
-    if (!text) {
+    if (!text || !selectedModel || isLoading) {
       return;
     }
 
-    const nextMessages = [
-      {
-        id: createMessageId(),
-        text,
-        createdAt: new Date().toISOString(),
-      },
-      ...messages,
-    ];
+    const userMessage: Message = {
+      id: createMessageId(),
+      role: "user",
+      text,
+      createdAt: new Date().toISOString(),
+    };
+    const nextMessages = [...messages, userMessage];
 
     setMessages(nextMessages);
     saveMessages(window.localStorage, nextMessages);
     setDraft("");
+    setError("");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: selectedModel,
+          messages: nextMessages.map<ChatMessage>((message) => ({
+            role: message.role,
+            content: message.text,
+          })),
+        }),
+      });
+      const data = (await response.json()) as {
+        model?: string;
+        message?: ChatMessage;
+        error?: string;
+      };
+
+      if (!response.ok || !data.message || !data.model) {
+        throw new Error(data.error || "ไม่สามารถรับคำตอบจาก Ollama ได้");
+      }
+
+      const assistantMessage: Message = {
+        id: createMessageId(),
+        role: "assistant",
+        text: data.message.content,
+        model: data.model,
+        createdAt: new Date().toISOString(),
+      };
+      const completedMessages = [...nextMessages, assistantMessage];
+
+      setMessages(completedMessages);
+      saveMessages(window.localStorage, completedMessages);
+    } catch (requestError) {
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ";
+      setError(message);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
     <main className="page-shell">
       <section className="message-card" aria-labelledby="page-title">
-        <div className="eyebrow">พื้นที่ข้อความส่วนตัว</div>
-        <h1 id="page-title">เขียนสิ่งที่อยู่ในใจ</h1>
+        <div className="eyebrow">พื้นที่สนทนาส่วนตัว</div>
+        <h1 id="page-title">คุยกับ Ollama</h1>
         <p className="intro">
-          พิมพ์ข้อความสั้น ๆ แล้วบันทึกไว้ดูได้ทุกเมื่อจากเบราว์เซอร์นี้
+          เลือกโมเดลในเครื่อง แล้วพิมพ์ข้อความเพื่อเริ่มบทสนทนา
         </p>
+
+        <ModelSelector
+          models={models}
+          value={selectedModel}
+          onChange={handleModelChange}
+          disabled={isLoading}
+        />
+
+        {error ? (
+          <div className="error-message" role="alert">
+            {error}
+          </div>
+        ) : null}
 
         <MessageComposer
           value={draft}
           onChange={setDraft}
           onSubmit={handleSubmit}
+          disabled={isLoading}
         />
 
         <MessageList messages={messages} />
