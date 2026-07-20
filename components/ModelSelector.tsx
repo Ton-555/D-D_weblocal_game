@@ -100,7 +100,6 @@ export function ModelSelector({
         onKeyDown={handleTriggerKeyDown}
       >
         <span>{value || "กำลังโหลด model..."}</span>
-        <span className={`model-chevron ${isOpen ? "is-open" : ""}`}>⌄</span>
       </button>
 
       {isOpen ? (
@@ -125,7 +124,6 @@ export function ModelSelector({
               onClick={() => selectModel(model)}
             >
               <span>{model}</span>
-              {model === value ? <span aria-hidden="true">✓</span> : null}
             </button>
           ))}
         </div>

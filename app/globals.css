@@ -639,17 +639,6 @@ body {
   white-space: nowrap;
 }
 
-.model-chevron {
-  color: #9a9a9a;
-  font-size: 1rem;
-  line-height: 0.7;
-  transition: transform 160ms ease;
-}
-
-.model-chevron.is-open {
-  transform: rotate(180deg);
-}
-
 .model-menu {
   position: absolute;
   right: 0;
@@ -689,11 +678,6 @@ body {
 
 .model-option.is-selected {
   color: var(--bright-snow);
-}
-
-.model-option.is-selected span:last-child {
-  color: #bdbdbd;
-  font-size: 0.85rem;
 }
 
 @media (max-width: 600px) {

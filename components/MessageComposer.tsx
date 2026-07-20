@@ -42,7 +42,6 @@ export function MessageComposer({
         <button className="composer-add" type="button" aria-label="เพิ่มไฟล์">
           +
         </button>
-        <span className="hint">กด Ctrl + Enter เพื่อส่ง</span>
         <div className="composer-actions">
           <ModelSelector
             models={models}
