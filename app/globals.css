@@ -609,14 +609,14 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  width: 148px;
-  min-width: 148px;
-  padding: 8px 10px;
+  width: 180px;
+  min-width: 180px;
+  padding: 10px 12px;
   color: #bdbdbd;
   background: #292929;
   border: 1px solid #4a4a4a;
   border-radius: 9px;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 500;
   text-align: left;
   transition: border-color 160ms ease, background 160ms ease;
@@ -635,7 +635,7 @@ body {
 }
 
 .model-trigger:disabled {
-  width: 148px;
+  width: 180px;
   opacity: 0.55;
 }
 
@@ -650,7 +650,7 @@ body {
   right: 0;
   bottom: calc(100% + 10px);
   z-index: 20;
-  width: 100%;
+  width: 260px;
   padding: 6px;
   background: #242424;
   border: 1px solid #4a4a4a;
@@ -664,12 +664,12 @@ body {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 11px 12px;
+  padding: 13px 14px;
   color: #bdbdbd;
   background: transparent;
   border: 0;
   border-radius: 7px;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 500;
   text-align: left;
 }
@@ -703,7 +703,7 @@ body {
 
   .model-menu {
     right: 0;
-    width: min(210px, calc(100vw - 32px));
+    width: min(260px, calc(100vw - 32px));
     max-width: calc(100vw - 32px);
   }
 }
