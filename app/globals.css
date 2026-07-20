@@ -102,7 +102,7 @@ h1 {
 }
 
 select {
-  width: 148px;
+  width: 210px;
   padding: 12px 14px;
   color: var(--gunmetal);
   background: #ffffff;
@@ -664,12 +664,12 @@ body {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 10px 11px;
+  padding: 11px 12px;
   color: #bdbdbd;
   background: transparent;
   border: 0;
   border-radius: 7px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 500;
   text-align: left;
 }
@@ -703,7 +703,7 @@ body {
 
   .model-menu {
     right: 0;
-    width: 148px;
+    width: min(210px, calc(100vw - 32px));
     max-width: calc(100vw - 32px);
   }
 }
