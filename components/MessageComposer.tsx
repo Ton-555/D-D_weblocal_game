@@ -1,4 +1,9 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+
 import { ModelSelector } from "@/components/ModelSelector";
+import { getTextareaHeight } from "@/lib/textarea";
 
 type MessageComposerProps = {
   value: string;
@@ -19,6 +24,19 @@ export function MessageComposer({
   selectedModel,
   onModelChange,
 }: MessageComposerProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current;
+
+    if (!textarea) {
+      return;
+    }
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${getTextareaHeight(textarea.scrollHeight, 86, 240)}px`;
+  }, [value]);
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -31,11 +49,12 @@ export function MessageComposer({
       <label htmlFor="message">ข้อความของคุณ</label>
       <textarea
         id="message"
+        ref={textareaRef}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
         placeholder="เริ่มพิมพ์ข้อความที่นี่..."
-        rows={5}
+        rows={1}
         disabled={disabled}
       />
       <div className="composer-footer">

@@ -485,13 +485,15 @@ body {
 }
 
 .composer textarea {
-  min-height: 58px;
-  max-height: 180px;
+  min-height: 86px;
+  max-height: 240px;
   padding: 4px 0;
   color: var(--bright-snow);
   background: transparent;
   border: 0;
   line-height: 1.5;
+  overflow-y: auto;
+  resize: none;
 }
 
 .composer textarea:focus {
@@ -503,6 +505,10 @@ body {
 }
 
 .composer-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 8px;
 }
 
