@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageComposer } from "@/components/MessageComposer";
 import { MessageList } from "@/components/MessageList";
-import { ModelSelector } from "@/components/ModelSelector";
 import {
   loadMessages,
   saveMessages,
@@ -148,12 +147,6 @@ export default function Home() {
             <div className="eyebrow">พื้นที่สนทนาส่วนตัว</div>
             <h1 id="page-title">คุยกับ Ollama</h1>
           </div>
-          <ModelSelector
-            models={models}
-            value={selectedModel}
-            onChange={handleModelChange}
-            disabled={isLoading}
-          />
         </header>
 
         <div className="conversation-scroll" ref={conversationRef}>
@@ -174,6 +167,9 @@ export default function Home() {
             onChange={setDraft}
             onSubmit={handleSubmit}
             disabled={isLoading}
+            models={models}
+            selectedModel={selectedModel}
+            onModelChange={handleModelChange}
           />
         </div>
       </section>

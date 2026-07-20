@@ -582,3 +582,137 @@ body {
     display: none;
   }
 }
+
+.composer-actions .model-selector {
+  position: relative;
+  width: auto;
+  margin: 0;
+}
+
+.model-selector-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.model-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 148px;
+  min-width: 148px;
+  padding: 8px 10px;
+  color: #bdbdbd;
+  background: #292929;
+  border: 1px solid #4a4a4a;
+  border-radius: 9px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.model-trigger:hover {
+  background: #333333;
+  border-color: #666666;
+  transform: none;
+}
+
+.model-trigger:focus-visible,
+.model-menu:focus-visible {
+  outline: 2px solid #8d8d8d;
+  outline-offset: 2px;
+}
+
+.model-trigger:disabled {
+  width: 148px;
+  opacity: 0.55;
+}
+
+.model-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-chevron {
+  color: #9a9a9a;
+  font-size: 1rem;
+  line-height: 0.7;
+  transition: transform 160ms ease;
+}
+
+.model-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.model-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 20;
+  width: 210px;
+  padding: 6px;
+  background: #242424;
+  border: 1px solid #4a4a4a;
+  border-radius: 11px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  outline: none;
+}
+
+.model-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 11px;
+  color: #bdbdbd;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.model-option:hover,
+.model-option.is-active {
+  color: var(--bright-snow);
+  background: #373737;
+  border: 0;
+  transform: none;
+}
+
+.model-option.is-selected {
+  color: var(--bright-snow);
+}
+
+.model-option.is-selected span:last-child {
+  color: #bdbdbd;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .composer-actions {
+    width: 100%;
+  }
+
+  .composer-actions .model-selector {
+    flex: 1;
+  }
+
+  .model-trigger,
+  .model-trigger:disabled {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .model-menu {
+    right: 0;
+    width: min(210px, 80vw);
+  }
+}
