@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 import { ModelSelector } from "@/components/ModelSelector";
+import { shouldSubmitOnEnter } from "@/lib/composer";
 import { getTextareaHeight } from "@/lib/textarea";
 
 type MessageComposerProps = {
@@ -10,9 +11,13 @@ type MessageComposerProps = {
   onChange: (value: string) => void;
   onSubmit: () => void;
   disabled?: boolean;
+  modelSelectDisabled?: boolean;
+  submitLabel?: string;
   models: string[];
   selectedModel: string;
   onModelChange: (value: string) => void;
+  onStopOllama: () => void;
+  isStoppingOllama: boolean;
 };
 
 export function MessageComposer({
@@ -20,9 +25,13 @@ export function MessageComposer({
   onChange,
   onSubmit,
   disabled = false,
+  modelSelectDisabled = false,
+  submitLabel = "ส่ง",
   models,
   selectedModel,
   onModelChange,
+  onStopOllama,
+  isStoppingOllama,
 }: MessageComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -38,7 +47,7 @@ export function MessageComposer({
   }, [value]);
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    if (shouldSubmitOnEnter(event)) {
       event.preventDefault();
       onSubmit();
     }
@@ -66,10 +75,19 @@ export function MessageComposer({
             models={models}
             value={selectedModel}
             onChange={onModelChange}
-            disabled={disabled}
+            disabled={modelSelectDisabled}
           />
           <button type="button" onClick={onSubmit} disabled={disabled}>
-            {disabled ? "กำลังคิด..." : "ส่ง"}
+            {submitLabel}
+          </button>
+          <button
+            className="stop-ollama-button"
+            type="button"
+            onClick={onStopOllama}
+            disabled={isStoppingOllama || modelSelectDisabled}
+            title="หยุด Ollama ทั้งหมดบนเครื่อง"
+          >
+            {isStoppingOllama ? "กำลังหยุด..." : "หยุด Ollama"}
           </button>
         </div>
       </div>

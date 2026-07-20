@@ -15,12 +15,16 @@ export function normalizeModels(payload: unknown): string[] {
   }
 
   return models.flatMap((model) => {
+    if (typeof model === "string" && model.trim()) {
+      return [model.trim()];
+    }
+
     if (!model || typeof model !== "object") {
       return [];
     }
 
     const name = (model as { name?: unknown }).name;
-    return typeof name === "string" && name.trim() ? [name] : [];
+    return typeof name === "string" && name.trim() ? [name.trim()] : [];
   });
 }
 

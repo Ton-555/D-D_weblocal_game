@@ -1,9 +1,6 @@
-import {
-  normalizeChatResponse,
-  type ChatMessage,
-} from "@/lib/ollama";
+import type { ChatMessage } from "@/lib/ollama";
+import { OLLAMA_CHAT_URL, OLLAMA_KEEP_ALIVE } from "@/lib/ollama-config";
 
-const OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat";
 
 function isChatMessage(value: unknown): value is ChatMessage {
   if (!value || typeof value !== "object") {
@@ -49,7 +46,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model: body.model,
         messages: body.messages,
-        stream: false,
+        stream: true,
+        keep_alive: OLLAMA_KEEP_ALIVE,
+        think: false,
       }),
     });
   } catch {
@@ -66,12 +65,18 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    return Response.json(normalizeChatResponse(await response.json()));
-  } catch {
+  if (!response.body) {
     return Response.json(
-      { error: "Ollama ส่งคำตอบไม่ถูกต้อง" },
+      { error: "Ollama ไม่ได้ส่งข้อมูล streaming กลับมา" },
       { status: 502 },
     );
   }
+
+  return new Response(response.body, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    },
+  });
 }

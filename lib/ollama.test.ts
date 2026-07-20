@@ -8,6 +8,12 @@ describe("Ollama response normalization", () => {
     ).toEqual(["gemma4:e4b"]);
   });
 
+  it("accepts already-normalized model name strings", () => {
+    expect(
+      normalizeModels({ models: ["qwen3.5:4b", "", "gemma4:e4b"] }),
+    ).toEqual(["qwen3.5:4b", "gemma4:e4b"]);
+  });
+
   it("returns the assistant message and model", () => {
     expect(
       normalizeChatResponse({

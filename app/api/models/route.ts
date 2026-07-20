@@ -1,6 +1,6 @@
 import { normalizeModels } from "@/lib/ollama";
+import { OLLAMA_TAGS_URL } from "@/lib/ollama-config";
 
-const OLLAMA_TAGS_URL = "http://127.0.0.1:11434/api/tags";
 
 export async function GET() {
   let response: Response;
