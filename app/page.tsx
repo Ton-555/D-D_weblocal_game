@@ -1,66 +1,68 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useEffect, useState } from "react";
+import { MessageComposer } from "@/components/MessageComposer";
+import { MessageList } from "@/components/MessageList";
+import {
+  loadMessages,
+  saveMessages,
+  type Message,
+} from "@/lib/messages";
+
+function createMessageId() {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 export default function Home() {
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+
+  useEffect(() => {
+    // Hydrate the client-only message list from browser storage after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMessages(loadMessages(window.localStorage));
+  }, []);
+
+  function handleSubmit() {
+    const text = draft.trim();
+
+    if (!text) {
+      return;
+    }
+
+    const nextMessages = [
+      {
+        id: createMessageId(),
+        text,
+        createdAt: new Date().toISOString(),
+      },
+      ...messages,
+    ];
+
+    setMessages(nextMessages);
+    saveMessages(window.localStorage, nextMessages);
+    setDraft("");
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="page-shell">
+      <section className="message-card" aria-labelledby="page-title">
+        <div className="eyebrow">พื้นที่ข้อความส่วนตัว</div>
+        <h1 id="page-title">เขียนสิ่งที่อยู่ในใจ</h1>
+        <p className="intro">
+          พิมพ์ข้อความสั้น ๆ แล้วบันทึกไว้ดูได้ทุกเมื่อจากเบราว์เซอร์นี้
+        </p>
+
+        <MessageComposer
+          value={draft}
+          onChange={setDraft}
+          onSubmit={handleSubmit}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        <MessageList messages={messages} />
+      </section>
+    </main>
   );
 }
